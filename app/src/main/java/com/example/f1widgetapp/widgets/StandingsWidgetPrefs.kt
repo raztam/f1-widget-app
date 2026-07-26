@@ -105,3 +105,58 @@ suspend fun <T : GlanceAppWidget> updateStandingsWidget(
 
     widget.updateAll(context)
 }
+
+/**
+ * Rebuild Glance row snapshots for every standings widget from fresh Room data.
+ * Required after API standings updates — bare updateAll() alone will not refresh
+ * frozen standing_rows_json when a Glance session is already alive.
+ */
+suspend fun refreshAllDriverStandingsWidgets(
+    context: Context,
+    drivers: List<Driver>,
+    getDisplayCount: suspend (widgetId: Int) -> Int
+) {
+    val sorted = drivers.sortedBy { it.position?.toIntOrNull() ?: Int.MAX_VALUE }
+    val manager = GlanceAppWidgetManager(context)
+    val glanceIds = manager.getGlanceIds(DriverStandingsWidget::class.java)
+
+    Log.i("StandingsWidget", "refreshAllDriverStandingsWidgets instances=${glanceIds.size}")
+
+    glanceIds.forEach { glanceId ->
+        val widgetId = manager.getAppWidgetId(glanceId)
+        val count = StandingsWidgetPrefs.normalizeCount(getDisplayCount(widgetId))
+        val rows = StandingsWidgetPrefs.rowsFromDrivers(sorted, count)
+        updateAppWidgetState(context, glanceId) { prefs ->
+            prefs[StandingsWidgetPrefs.displayCountKey] = count
+            prefs[StandingsWidgetPrefs.rowsJsonKey] = StandingsWidgetPrefs.encodeRows(rows)
+            prefs[StandingsWidgetPrefs.lastUpdateKey] = System.currentTimeMillis()
+        }
+    }
+
+    DriverStandingsWidget.updateAll(context)
+}
+
+suspend fun refreshAllConstructorStandingsWidgets(
+    context: Context,
+    constructors: List<Constructor>,
+    getDisplayCount: suspend (widgetId: Int) -> Int
+) {
+    val sorted = constructors.sortedBy { it.position?.toIntOrNull() ?: Int.MAX_VALUE }
+    val manager = GlanceAppWidgetManager(context)
+    val glanceIds = manager.getGlanceIds(ConstructorStandingsWidget::class.java)
+
+    Log.i("StandingsWidget", "refreshAllConstructorStandingsWidgets instances=${glanceIds.size}")
+
+    glanceIds.forEach { glanceId ->
+        val widgetId = manager.getAppWidgetId(glanceId)
+        val count = StandingsWidgetPrefs.normalizeCount(getDisplayCount(widgetId))
+        val rows = StandingsWidgetPrefs.rowsFromConstructors(sorted, count)
+        updateAppWidgetState(context, glanceId) { prefs ->
+            prefs[StandingsWidgetPrefs.displayCountKey] = count
+            prefs[StandingsWidgetPrefs.rowsJsonKey] = StandingsWidgetPrefs.encodeRows(rows)
+            prefs[StandingsWidgetPrefs.lastUpdateKey] = System.currentTimeMillis()
+        }
+    }
+
+    ConstructorStandingsWidget.updateAll(context)
+}

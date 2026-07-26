@@ -7,12 +7,11 @@ import com.example.f1widgetapp.data.modals.ConstructorStandingUpdate
 import com.example.f1widgetapp.data.modals.Driver
 import com.example.f1widgetapp.data.modals.DriverStandingUpdate
 import com.example.f1widgetapp.data.modals.Race
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
-class Api : ApiInterface, KoinComponent {
-    private val api: F1InfoApi by inject()
-    private val localDriversData: LocalDataSource by inject()
+class Api(
+    private val api: F1InfoApi,
+    private val localDriversData: LocalDataSource
+) : ApiInterface {
 
     override suspend fun getDrivers(): List<Driver> {
         return try {

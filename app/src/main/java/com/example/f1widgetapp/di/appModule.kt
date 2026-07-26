@@ -32,7 +32,7 @@ val appModule = module {
 
     single { LocalDataSource(get()) }
 
-    single<ApiInterface> { Api() }
+    single<ApiInterface> { Api(api = get(), localDriversData = get()) }
 
     // Repository
     single<RepositoryInterface> { Repository(driverDao = get(), raceDao = get(), constructorDao = get(), remoteDataSource = get(), context = get()) }

@@ -7,11 +7,11 @@ import androidx.glance.appwidget.updateAll
 import com.example.f1widgetapp.data.repository.RepositoryInterface
 import com.example.f1widgetapp.widgets.ConstructorWidget
 import com.example.f1widgetapp.widgets.DriverWidget
-import com.example.f1widgetapp.widgets.DriverStandingsWidget
+import com.example.f1widgetapp.widgets.refreshAllConstructorStandingsWidgets
+import com.example.f1widgetapp.widgets.refreshAllDriverStandingsWidgets
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.concurrent.TimeUnit
-import java.util.Calendar
 
 class UpdateWidgetsWorker(
     context: Context,
@@ -28,24 +28,37 @@ class UpdateWidgetsWorker(
             val races = repository.getAllRaces()
             Log.i(TAG, "Loaded ${races.size} races for the season")
 
-            // Get drivers (will fetch from API if local database is empty)
-            val drivers = repository.getAllDrivers()
-            Log.i(TAG, "Loaded ${drivers.size} drivers")
-
-            // Update driver standings from API (always do this after races)
+            // Ensure drivers exist, then refresh standings from API
+            repository.getAllDrivers()
             repository.updateDriverStandings()
+            val drivers = repository.getAllDrivers()
+            Log.i(TAG, "Loaded ${drivers.size} drivers after standings update")
 
-            // Get constructors (will fetch from API if local database is empty)
-            val constructors = repository.getAllConstructors()
-            Log.i(TAG, "Loaded ${constructors.size} constructors")
-
-            // Update constructor standings from API
+            // Ensure constructors exist, then refresh standings from API
+            repository.getAllConstructors()
             repository.updateConstructorStandings()
+            val constructors = repository.getAllConstructors()
+            Log.i(TAG, "Loaded ${constructors.size} constructors after standings update")
 
-            // Force widget update for all widget types
+            // Card widgets load live from Room on compose
             DriverWidget.updateAll(applicationContext)
-            DriverStandingsWidget.updateAll(applicationContext)
             ConstructorWidget.updateAll(applicationContext)
+
+            // Standings widgets need Glance row state rewritten, not just updateAll()
+            refreshAllDriverStandingsWidgets(
+                context = applicationContext,
+                drivers = drivers,
+                getDisplayCount = { widgetId ->
+                    repository.getDriverStandingsWidgetSettings(widgetId).normalizedDisplayCount
+                }
+            )
+            refreshAllConstructorStandingsWidgets(
+                context = applicationContext,
+                constructors = constructors,
+                getDisplayCount = { widgetId ->
+                    repository.getConstructorStandingsWidgetSettings(widgetId).normalizedDisplayCount
+                }
+            )
 
             // Schedule next update based on next event (sprint or race)
             val nextEvent = repository.getNextRaceEvent()

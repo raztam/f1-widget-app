@@ -1,0 +1,40 @@
+name: Bug report
+description: Something is broken or unexpected
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. Repro steps and device details help a lot for widget issues.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Expected vs actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add Driver widget
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device / emulator
+      placeholder: Pixel 7 / API 34 emulator
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+      placeholder: 1.0 / main @ abc1234
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional)
+      description: Logcat snippets if you have them
+      render: text

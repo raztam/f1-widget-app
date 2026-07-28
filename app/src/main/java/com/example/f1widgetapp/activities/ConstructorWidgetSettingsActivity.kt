@@ -73,7 +73,8 @@ class ConstructorWidgetSettingsActivity : ComponentActivity() {
 
         setContent {
             val constructorsViewModel: ConstructorsViewModel = koinViewModel()
-            val constructors = constructorsViewModel.constructorsState.collectAsState()
+            val constructors by constructorsViewModel.constructorsState.collectAsState()
+            val error by constructorsViewModel.errorState.collectAsState()
             var selectedConstructor by remember { mutableStateOf<Constructor?>(null) }
             var transparency by remember { mutableFloatStateOf(0.9f) }
             var backgroundColorInt by remember { mutableStateOf(0xFF708090.toInt()) }
@@ -83,15 +84,15 @@ class ConstructorWidgetSettingsActivity : ComponentActivity() {
                 constructorsViewModel.fetchConstructors()
             }
 
-            LaunchedEffect(constructors.value.isNotEmpty()) {
-                if (constructors.value.isNotEmpty()) {
+            LaunchedEffect(constructors.isNotEmpty()) {
+                if (constructors.isNotEmpty()) {
                     val settings = constructorsViewModel.getWidgetSettings(widgetId)
                     transparency = settings.transparency
                     backgroundColorInt = settings.backgroundColor
 
                     if (settings.constructorId.isNotEmpty()) {
                         selectedConstructor =
-                            constructors.value.find { it.constructorId == settings.constructorId }
+                            constructors.find { it.constructorId == settings.constructorId }
                     }
                 }
             }
@@ -107,14 +108,21 @@ class ConstructorWidgetSettingsActivity : ComponentActivity() {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(innerPadding),
+                                .padding(16.dp),
                             verticalArrangement = Arrangement.Top,
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            if (error != null) {
+                                Text(
+                                    text = error!!,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 64.dp, start = 32.dp, end = 32.dp),
+                                    .padding(top = 16.dp, start = 32.dp, end = 32.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
@@ -124,7 +132,7 @@ class ConstructorWidgetSettingsActivity : ComponentActivity() {
                                     modifier = Modifier.padding(bottom = 16.dp)
                                 )
                                 SelectDropdown(
-                                    items = constructors.value,
+                                    items = constructors,
                                     selectedItem = selectedConstructor,
                                     onItemSelected = { constructor: Constructor ->
                                         selectedConstructor = constructor

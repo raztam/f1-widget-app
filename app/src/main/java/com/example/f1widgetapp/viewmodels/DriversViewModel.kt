@@ -18,10 +18,19 @@ class DriversViewModel(
     private val _driversState = MutableStateFlow<List<Driver>>(emptyList())
     val driversState = _driversState.asStateFlow()
 
+    private val _errorState = MutableStateFlow<String?>(null)
+    val errorState = _errorState.asStateFlow()
+
     fun fetchDrivers() {
         viewModelScope.launch {
-            val fetchedDrivers = repository.getAllDrivers()
-            _driversState.value = fetchedDrivers
+            repository.getAllDrivers()
+                .onSuccess { fetchedDrivers ->
+                    _driversState.value = fetchedDrivers
+                    _errorState.value = null
+                }
+                .onFailure { exception ->
+                    _errorState.value = exception.localizedMessage ?: "Unknown error occurred"
+                }
         }
     }
 

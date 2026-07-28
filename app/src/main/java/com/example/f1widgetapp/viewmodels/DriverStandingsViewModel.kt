@@ -25,7 +25,7 @@ class DriverStandingsViewModel(
         repository.saveDriverStandingsWidgetSettings(normalized, widgetId)
 
         val count = normalized.normalizedDisplayCount
-        val drivers = repository.getAllDrivers().sortedBy {
+        val drivers = repository.getAllDrivers().getOrDefault(emptyList()).sortedBy {
             it.position?.toIntOrNull() ?: Int.MAX_VALUE
         }
         val rows = StandingsWidgetPrefs.rowsFromDrivers(drivers, count)

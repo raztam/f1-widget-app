@@ -25,7 +25,7 @@ class ConstructorStandingsViewModel(
         repository.saveConstructorStandingsWidgetSettings(normalized, widgetId)
 
         val count = normalized.normalizedDisplayCount
-        val constructors = repository.getAllConstructors().sortedBy {
+        val constructors = repository.getAllConstructors().getOrDefault(emptyList()).sortedBy {
             it.position?.toIntOrNull() ?: Int.MAX_VALUE
         }
         val rows = StandingsWidgetPrefs.rowsFromConstructors(constructors, count)

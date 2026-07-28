@@ -18,10 +18,19 @@ class ConstructorsViewModel(
     private val _constructorsState = MutableStateFlow<List<Constructor>>(emptyList())
     val constructorsState = _constructorsState.asStateFlow()
 
+    private val _errorState = MutableStateFlow<String?>(null)
+    val errorState = _errorState.asStateFlow()
+
     fun fetchConstructors() {
         viewModelScope.launch {
-            val fetchedConstructors = repository.getAllConstructors()
-            _constructorsState.value = fetchedConstructors
+            repository.getAllConstructors()
+                .onSuccess { fetchedConstructors ->
+                    _constructorsState.value = fetchedConstructors
+                    _errorState.value = null
+                }
+                .onFailure { exception ->
+                    _errorState.value = exception.localizedMessage ?: "Unknown error occurred"
+                }
         }
     }
 

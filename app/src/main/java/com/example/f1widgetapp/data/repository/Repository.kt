@@ -23,61 +23,67 @@ class Repository(
     private val remoteDataSource: ApiInterface,
     private val context: Context
 ) : RepositoryInterface {
-    override suspend fun getAllDrivers(): List<Driver> {
+    override suspend fun getAllDrivers(): Result<List<Driver>> {
         val localDrivers = driverDao.getAllDrivers()
-        return localDrivers.ifEmpty {
+        return if (localDrivers.isNotEmpty()) {
+            Result.success(localDrivers)
+        } else {
             upsertDrivers()
         }
     }
 
-    override suspend fun upsertDrivers(): List<Driver> {
-        val remoteDrivers = remoteDataSource.getDrivers()
-        driverDao.upsertDrivers(remoteDrivers)
-        updateDriverStandings()
-        return remoteDrivers
+    override suspend fun upsertDrivers(): Result<List<Driver>> {
+        return remoteDataSource.getDrivers().onSuccess { remoteDrivers ->
+            driverDao.upsertDrivers(remoteDrivers)
+            updateDriverStandings()
+        }
     }
 
-    override suspend fun updateDriverStandings() {
-        val standings = remoteDataSource.getDriversStandings()
-        Log.d("Repository", "Updating driver standings: $standings")
-        standings.forEach { update ->
-            driverDao.updateDriverStandings(
-                driverId = update.driverId,
-                position = update.position,
-                points = update.points
-            )
-        }
+    override suspend fun updateDriverStandings(): Result<Unit> {
+        return remoteDataSource.getDriversStandings().onSuccess { standings ->
+            Log.d("Repository", "Updating driver standings: $standings")
+            standings.forEach { update ->
+                driverDao.updateDriverStandings(
+                    driverId = update.driverId,
+                    position = update.position,
+                    points = update.points
+                )
+            }
+        }.map { Unit }
     }
 
     override suspend fun getDriverByNumber(number: String): Driver? {
         return driverDao.getDriverByNumber(number)
     }
 
-    override suspend fun getAllConstructors(): List<Constructor> {
+    override suspend fun getAllConstructors(): Result<List<Constructor>> {
         val localConstructors = constructorDao.getAllConstructors()
-        return localConstructors.ifEmpty {
+        return if (localConstructors.isNotEmpty()) {
+            Result.success(localConstructors)
+        } else {
             upsertConstructors()
         }
     }
 
-    override suspend fun upsertConstructors(): List<Constructor> {
-        val remoteConstructors = remoteDataSource.getConstructors()
-        constructorDao.upsertConstructors(remoteConstructors)
-        updateConstructorStandings()
-        return remoteConstructors
+    override suspend fun upsertConstructors(): Result<List<Constructor>> {
+        return remoteDataSource.getConstructors().onSuccess { remoteConstructors ->
+            constructorDao.upsertConstructors(remoteConstructors)
+            updateConstructorStandings()
+        }
     }
 
-    override suspend fun updateConstructorStandings() {
-        val standings = remoteDataSource.getConstructorsStandings()
-        Log.d("Repository", "Updating constructor standings: $standings")
-        standings.forEach { update ->
-            constructorDao.updateConstructorStandings(
-                constructorId = update.constructorId,
-                position = update.position,
-                points = update.points,
-                wins = update.wins
-            )
-        }
+    override suspend fun updateConstructorStandings(): Result<Unit> {
+        return remoteDataSource.getConstructorsStandings().onSuccess { standings ->
+            Log.d("Repository", "Updating constructor standings: $standings")
+            standings.forEach { update ->
+                constructorDao.updateConstructorStandings(
+                    constructorId = update.constructorId,
+                    position = update.position,
+                    points = update.points,
+                    wins = update.wins
+                )
+            }
+        }.map { Unit }
     }
 
     override suspend fun getConstructorById(id: String): Constructor? {
@@ -219,12 +225,13 @@ class Repository(
         }
     }
 
-    override suspend fun fetchAndSaveRaceSchedule() {
-        val races = remoteDataSource.getRaceSchedule()
-        raceDao.upsertRaces(races)
-        // Clean up old seasons
-        val currentYear = Calendar.getInstance().get(Calendar.YEAR).toString()
-        raceDao.deleteOldSeasons(currentYear)
+    override suspend fun fetchAndSaveRaceSchedule(): Result<Unit> {
+        return remoteDataSource.getRaceSchedule().onSuccess { races ->
+            raceDao.upsertRaces(races)
+            // Clean up old seasons
+            val currentYear = Calendar.getInstance().get(Calendar.YEAR).toString()
+            raceDao.deleteOldSeasons(currentYear)
+        }.map { Unit }
     }
 
     override suspend fun getNextRaceEvent(): Pair<Race, Boolean>? {
@@ -252,14 +259,14 @@ class Repository(
         return null // No upcoming events
     }
 
-    override suspend fun getAllRaces(): List<Race> {
+    override suspend fun getAllRaces(): Result<List<Race>> {
         val currentYear = Calendar.getInstance().get(Calendar.YEAR).toString()
         val races = raceDao.getRacesForSeason(currentYear)
         if (races.isEmpty()) {
-            fetchAndSaveRaceSchedule()
-            return raceDao.getRacesForSeason(currentYear)
+            return fetchAndSaveRaceSchedule().map {
+                raceDao.getRacesForSeason(currentYear)
+            }
         }
-        return races
+        return Result.success(races)
     }
 }
-

@@ -25,19 +25,44 @@ class UpdateWidgetsWorker(
             Log.i(TAG, "Updating F1 data for all widgets...")
 
             // Get races (will fetch from API if local database is empty)
-            val races = repository.getAllRaces()
+            val racesResult = repository.getAllRaces()
+            if (racesResult.isFailure) {
+                Log.e(TAG, "Failed to fetch races")
+                return Result.retry()
+            }
+            val races = racesResult.getOrThrow()
             Log.i(TAG, "Loaded ${races.size} races for the season")
 
             // Ensure drivers exist, then refresh standings from API
-            repository.getAllDrivers()
-            repository.updateDriverStandings()
-            val drivers = repository.getAllDrivers()
+            val driversFetchResult = repository.getAllDrivers()
+            if (driversFetchResult.isFailure) {
+                Log.e(TAG, "Failed to fetch drivers")
+                return Result.retry()
+            }
+            
+            val standingsUpdateResult = repository.updateDriverStandings()
+            if (standingsUpdateResult.isFailure) {
+                Log.e(TAG, "Failed to update driver standings")
+                return Result.retry()
+            }
+            
+            val drivers = repository.getAllDrivers().getOrThrow()
             Log.i(TAG, "Loaded ${drivers.size} drivers after standings update")
 
             // Ensure constructors exist, then refresh standings from API
-            repository.getAllConstructors()
-            repository.updateConstructorStandings()
-            val constructors = repository.getAllConstructors()
+            val constructorsFetchResult = repository.getAllConstructors()
+            if (constructorsFetchResult.isFailure) {
+                Log.e(TAG, "Failed to fetch constructors")
+                return Result.retry()
+            }
+            
+            val constructorStandingsUpdateResult = repository.updateConstructorStandings()
+            if (constructorStandingsUpdateResult.isFailure) {
+                Log.e(TAG, "Failed to update constructor standings")
+                return Result.retry()
+            }
+            
+            val constructors = repository.getAllConstructors().getOrThrow()
             Log.i(TAG, "Loaded ${constructors.size} constructors after standings update")
 
             // Card widgets load live from Room on compose

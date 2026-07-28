@@ -7,13 +7,13 @@ import com.example.f1widgetapp.data.modals.DriverStandingUpdate
 import com.example.f1widgetapp.data.modals.Race
 
 interface ApiInterface {
-    suspend fun getDrivers(): List<Driver>
+    suspend fun getDrivers(): Result<List<Driver>>
 
-    suspend fun getDriversStandings(): List<DriverStandingUpdate>
+    suspend fun getDriversStandings(): Result<List<DriverStandingUpdate>>
 
-    suspend fun getConstructors(): List<Constructor>
+    suspend fun getConstructors(): Result<List<Constructor>>
 
-    suspend fun getConstructorsStandings(): List<ConstructorStandingUpdate>
+    suspend fun getConstructorsStandings(): Result<List<ConstructorStandingUpdate>>
 
-    suspend fun getRaceSchedule(): List<Race>
+    suspend fun getRaceSchedule(): Result<List<Race>>
 }

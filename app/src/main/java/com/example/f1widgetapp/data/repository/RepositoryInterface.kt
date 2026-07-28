@@ -10,20 +10,20 @@ import com.example.f1widgetapp.data.modals.WidgetSettings
 
 
 interface RepositoryInterface {
-    suspend fun getAllDrivers(): List<Driver>
-    suspend fun upsertDrivers(): List<Driver>
+    suspend fun getAllDrivers(): Result<List<Driver>>
+    suspend fun upsertDrivers(): Result<List<Driver>>
     suspend fun getDriverByNumber(number: String): Driver?
 
-    suspend fun updateDriverStandings()
+    suspend fun updateDriverStandings(): Result<Unit>
 
-    suspend fun getAllConstructors(): List<Constructor>
-    suspend fun upsertConstructors(): List<Constructor>
+    suspend fun getAllConstructors(): Result<List<Constructor>>
+    suspend fun upsertConstructors(): Result<List<Constructor>>
     suspend fun getConstructorById(id: String): Constructor?
-    suspend fun updateConstructorStandings()
+    suspend fun updateConstructorStandings(): Result<Unit>
 
-    suspend fun fetchAndSaveRaceSchedule()
+    suspend fun fetchAndSaveRaceSchedule(): Result<Unit>
     suspend fun getNextRaceEvent(): Pair<Race, Boolean>?
-    suspend fun getAllRaces(): List<Race>
+    suspend fun getAllRaces(): Result<List<Race>>
 
     fun saveWidgetSettings(settings: WidgetSettings, widgetId: Int)
     suspend fun getWidgetSettings(widgetId: Int): WidgetSettings

@@ -10,7 +10,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.f1widgetapp"
+        applicationId = "com.raztamim.f1widget"
         minSdk = 31
         targetSdk = 34
         versionCode = 1

@@ -13,14 +13,14 @@ class Api(
     private val localDriversData: LocalDataSource
 ) : ApiInterface {
 
-    override suspend fun getDrivers(): List<Driver> {
+    override suspend fun getDrivers(): Result<List<Driver>> {
         return try {
             val drivers = api.getDrivers().mrData.driverTable?.drivers
                 ?.filter { it.driverNumber != null }
-                ?: return emptyList()
+                ?: return Result.success(emptyList())
             val localData = localDriversData.drivers.getAdditionalInfo()
 
-            drivers.map { driver ->
+            val result = drivers.map { driver ->
                 val additionalInfo = localData[driver.driverId]
                 if (additionalInfo != null) {
                     driver.copy(
@@ -31,37 +31,39 @@ class Api(
                     driver
                 }
             }
+            Result.success(result)
         } catch (e: Exception) {
             Log.e("Api", "Error fetching drivers", e)
-            emptyList()
+            Result.failure(e)
         }
     }
 
-    override suspend fun getDriversStandings():  List<DriverStandingUpdate> {
+    override suspend fun getDriversStandings(): Result<List<DriverStandingUpdate>> {
         return try {
             val response = api.getDriverStandings()
             val standingsList = response.mrData.standingsTable?.standingsLists?.firstOrNull()
-                ?: return emptyList()
+                ?: return Result.success(emptyList())
 
-            (standingsList.driverStandings ?: emptyList()).map { standing ->
+            val result = (standingsList.driverStandings ?: emptyList()).map { standing ->
                 DriverStandingUpdate(
                     driverId = standing.driver.driverId,
                     position = standing.position ?: "DNF",
                     points =  standing.points ?: "0"
                 )
             }
+            Result.success(result)
         } catch (e: Exception) {
             Log.e("F1Api", "Error fetching driver standings", e)
-            emptyList()
+            Result.failure(e)
         }
     }
 
-    override suspend fun getConstructors(): List<Constructor> {
+    override suspend fun getConstructors(): Result<List<Constructor>> {
         return try {
-            val constructors = api.getConstructors().mrData.constructorTable?.constructors ?: return emptyList()
+            val constructors = api.getConstructors().mrData.constructorTable?.constructors ?: return Result.success(emptyList())
             val localData = localDriversData.constructors.getAdditionalInfo()
 
-            constructors.map { ref ->
+            val result = constructors.map { ref ->
                 val additionalInfo = localData[ref.constructorId]
                 Constructor(
                     constructorId = ref.constructorId,
@@ -71,19 +73,20 @@ class Api(
                     teamColor = additionalInfo?.teamColor
                 )
             }
+            Result.success(result)
         } catch (e: Exception) {
             Log.e("Api", "Error fetching constructors", e)
-            emptyList()
+            Result.failure(e)
         }
     }
 
-    override suspend fun getConstructorsStandings(): List<ConstructorStandingUpdate> {
+    override suspend fun getConstructorsStandings(): Result<List<ConstructorStandingUpdate>> {
         return try {
             val response = api.getConstructorStandings()
             val standingsList = response.mrData.standingsTable?.standingsLists?.firstOrNull()
-                ?: return emptyList()
+                ?: return Result.success(emptyList())
 
-            (standingsList.constructorStandings ?: emptyList()).map { standing ->
+            val result = (standingsList.constructorStandings ?: emptyList()).map { standing ->
                 ConstructorStandingUpdate(
                     constructorId = standing.constructor.constructorId,
                     position = standing.position ?: "DNF",
@@ -91,16 +94,17 @@ class Api(
                     wins = standing.wins ?: "0"
                 )
             }
+            Result.success(result)
         } catch (e: Exception) {
             Log.e("Api", "Error fetching constructor standings", e)
-            emptyList()
+            Result.failure(e)
         }
     }
 
-    override suspend fun getRaceSchedule(): List<Race> {
+    override suspend fun getRaceSchedule(): Result<List<Race>> {
         return try {
             val response = api.getRaceSchedule()
-            response.mrData.raceTable.races.map { raceResponse ->
+            val result = response.mrData.raceTable.races.map { raceResponse ->
                 Race(
                     round = raceResponse.round,
                     season = raceResponse.season,
@@ -112,10 +116,10 @@ class Api(
                     sprintTime = raceResponse.sprint?.time
                 )
             }
+            Result.success(result)
         } catch (e: Exception) {
             Log.e("Api", "Error fetching race schedule", e)
-            emptyList()
+            Result.failure(e)
         }
     }
 }
-

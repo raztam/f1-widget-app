@@ -39,7 +39,7 @@ object ConstructorStandingsWidget : GlanceAppWidget(), KoinComponent {
             .getConstructorStandingsWidgetSettings(widgetId)
             .normalizedDisplayCount
 
-        val constructors = repository.getAllConstructors().sortedBy {
+        val constructors = repository.getAllConstructors().getOrDefault(emptyList()).sortedBy {
             it.position?.toIntOrNull() ?: Int.MAX_VALUE
         }
         val rows = StandingsWidgetPrefs.rowsFromConstructors(constructors, storedCount)

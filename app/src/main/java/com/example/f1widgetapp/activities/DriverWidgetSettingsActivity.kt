@@ -77,7 +77,8 @@ class DriverWidgetSettingsActivity : ComponentActivity() {
 
         setContent {
             val driversViewModel: DriversViewModel = koinViewModel()
-            val drivers = driversViewModel.driversState.collectAsState()
+            val drivers by driversViewModel.driversState.collectAsState()
+            val error by driversViewModel.errorState.collectAsState()
             var selectedDriver by remember { mutableStateOf<Driver?>(null) }
             var transparency by remember { mutableFloatStateOf(0.9f) }
             var backgroundColorInt by remember { mutableStateOf(0xFF708090.toInt()) }
@@ -87,15 +88,15 @@ class DriverWidgetSettingsActivity : ComponentActivity() {
                 driversViewModel.fetchDrivers()
             }
 
-            LaunchedEffect(drivers.value.isNotEmpty()) {
-                if (drivers.value.isNotEmpty()) {
+            LaunchedEffect(drivers.isNotEmpty()) {
+                if (drivers.isNotEmpty()) {
                     val settings = driversViewModel.getWidgetSettings(widgetId)
                     transparency = settings.transparency
                     backgroundColorInt = settings.backgroundColor
 
                     if (settings.driverNumber.isNotEmpty()) {
                         selectedDriver =
-                            drivers.value.find { it.driverNumber == settings.driverNumber }
+                            drivers.find { it.driverNumber == settings.driverNumber }
                     }
                 }
             }
@@ -111,14 +112,21 @@ class DriverWidgetSettingsActivity : ComponentActivity() {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(innerPadding),
+                                .padding(16.dp),
                             verticalArrangement = Arrangement.Top,
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            if (error != null) {
+                                Text(
+                                    text = error!!,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 64.dp, start = 32.dp, end = 32.dp),
+                                    .padding(top = 16.dp, start = 32.dp, end = 32.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
@@ -128,7 +136,7 @@ class DriverWidgetSettingsActivity : ComponentActivity() {
                                     modifier = Modifier.padding(bottom = 16.dp)
                                 )
                                 SelectDropdown(
-                                    items = drivers.value,
+                                    items = drivers,
                                     selectedItem = selectedDriver,
                                     onItemSelected = { driver: Driver ->
                                         selectedDriver = driver

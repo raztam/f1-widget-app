@@ -4,6 +4,12 @@ Android home-screen widgets for Formula 1 driver and constructor standings. Data
 
 > Standings update after sessions — this is not a live race-timing app.
 
+## Screenshots: 
+<img width="385" height="859" alt="Screenshot 2026-08-09 at 10 49 08" src="https://github.com/user-attachments/assets/a6a442b8-0e4a-40b3-9ed1-4638315074c6" />
+<img width="384" height="852" alt="Screenshot 2026-08-09 at 10 51 07" src="https://github.com/user-attachments/assets/f167583b-f890-48bd-bf79-b376d1a7643a" />
+
+
+
 ## Features
 
 - Individual **driver** and **constructor** card widgets

@@ -47,7 +47,7 @@ class Api(
             val result = (standingsList.driverStandings ?: emptyList()).map { standing ->
                 DriverStandingUpdate(
                     driverId = standing.driver.driverId,
-                    position = standing.position ?: "DNF",
+                    position = standing.position ?: "-",
                     points =  standing.points ?: "0"
                 )
             }
@@ -89,7 +89,7 @@ class Api(
             val result = (standingsList.constructorStandings ?: emptyList()).map { standing ->
                 ConstructorStandingUpdate(
                     constructorId = standing.constructor.constructorId,
-                    position = standing.position ?: "DNF",
+                    position = standing.position ?: "-",
                     points = standing.points ?: "0",
                     wins = standing.wins ?: "0"
                 )
